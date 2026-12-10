@@ -176,9 +176,9 @@ test('period stats finalize at noon and per-session capacity promotes waitlist s
   assert.deepEqual(statsBody.rows, [{ name: '출석자', count: 1, attended: { [pastDate]: true } }]);
 
   for (const [date, names] of [
-    ['2025-01-08', ['연속자', '중간결석']],
-    ['2025-01-10', ['연속자']],
-    ['2025-01-13', ['연속자', '중간결석']]
+    ['2025-01-08', ['연속자', '중간결석', '이전연속']],
+    ['2025-01-10', ['연속자', '이전연속', '현재가', '현재나', '현재다', '현재라']],
+    ['2025-01-13', ['연속자', '중간결석', '현재가', '현재나', '현재다', '현재라']]
   ]) {
     assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date }) }, admin)).status, 200);
     for (const name of names) {
@@ -187,8 +187,14 @@ test('period stats finalize at noon and per-session capacity promotes waitlist s
   }
   const streaks = await request('/api/streaks');
   assert.equal(streaks.status, 200);
-  const streakRows = (await streaks.json()).rows;
-  assert.deepEqual(streakRows, [{ name: '연속자', streak: 3 }]);
+  const streakBody = await streaks.json();
+  const streakRows = streakBody.rows;
+  assert.equal(streakBody.latestSessionDate, '2025-01-13');
+  assert.equal(streakRows.length, 3);
+  assert.deepEqual(streakRows[0], { name: '연속자', streak: 3 });
+  assert.ok(streakRows.every(row => row.streak >= 2));
+  assert.equal(streakRows.some(row => row.name === '이전연속'), false);
+  assert.equal(streakRows.some(row => row.name === '중간결석'), false);
 
   const futureDate = '2099-01-05';
   assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date: futureDate }) }, admin)).status, 200);

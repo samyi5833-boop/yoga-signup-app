@@ -686,7 +686,7 @@ app.get('/api/stats', async (req, res) => {
   });
 });
 
-// 전체 마감 수업을 기준으로 사람별 최장 연속 출석 횟수를 계산한다.
+// 가장 최근 마감 수업까지 끊기지 않고 이어진 현재 연속 출석 횟수를 계산한다.
 app.get('/api/streaks', async (req, res) => {
   const sessions = await storage.getSessions();
   sessions.forEach(ensureSessionShape);
@@ -694,24 +694,30 @@ app.get('/api/streaks', async (req, res) => {
     .filter(session => isAttendanceFinalized(session.date))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const streaks = new Map();
-  finalized.forEach(session => {
+  if (finalized.length === 0) {
+    return res.json({ sessionCount: 0, latestSessionDate: null, rows: [] });
+  }
+
+  const latestSession = finalized[finalized.length - 1];
+  const streaks = new Map([...new Set(latestSession.signups)].map(name => [name, 0]));
+  const continuing = new Set(streaks.keys());
+
+  for (let index = finalized.length - 1; index >= 0 && continuing.size > 0; index -= 1) {
+    const session = finalized[index];
     const attendees = new Set(session.signups);
-    streaks.forEach((value, name) => {
-      value.current = attendees.has(name) ? value.current + 1 : 0;
-      value.longest = Math.max(value.longest, value.current);
+    continuing.forEach(name => {
+      if (attendees.has(name)) streaks.set(name, streaks.get(name) + 1);
+      else continuing.delete(name);
     });
-    attendees.forEach(name => {
-      if (!streaks.has(name)) streaks.set(name, { current: 1, longest: 1 });
-    });
-  });
+  }
 
   const rows = [...streaks.entries()]
-    .map(([name, value]) => ({ name, streak: value.longest }))
+    .map(([name, streak]) => ({ name, streak }))
     .filter(row => row.streak >= 2)
-    .sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name, 'ko'))
+    .slice(0, 3);
 
-  res.json({ sessionCount: finalized.length, rows });
+  res.json({ sessionCount: finalized.length, latestSessionDate: latestSession.date, rows });
 });
 
 if (REMINDER_SCHEDULER_ENABLED) {
