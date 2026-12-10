@@ -16,9 +16,12 @@
 <div class="wrap">
   <header class="wellness-hero">
     <div class="hero-brand"><span>GH YOGA CLUB</span><span class="hero-symbol" aria-hidden="true">◌</span></div>
-    <h1>오늘도 가볍게,<br><span>함께 움직여요.</span></h1>
-    <p class="sub">몸과 마음이 편안해지는 점심 요가</p>
-    <p class="hero-rule">오전 9시 신청 시작 · 정오 마감 · 정원 초과 시 자동 대기</p>
+    <h1>오늘도 가볍게, <span>함께 움직여요.</span></h1>
+    <div class="hero-details">
+      <p class="sub">몸과 마음이 편안해지는 점심 요가</p>
+      <p class="hero-rule">오전 9시 신청 시작 · 정오 마감 · 정원 초과 시 자동 대기</p>
+    </div>
+    <div id="reminderBox"></div>
   </header>
 
   <div id="connErrorBox"></div>
@@ -33,8 +36,8 @@
 
   <section id="mainView" class="app-view">
     <div id="calendarBox"></div>
-    <div id="reminderBox"></div>
     <div id="attendanceKingBox"></div>
+    <div id="attendanceStreakBox"></div>
   </section>
 
   <section id="statsView" class="app-view" style="display:none;">

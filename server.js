@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const webpush = require('web-push');
 const storage = require('./storage');
+const { buildLowSignupWarning } = require('./notification-rules');
 
 const PORT = process.env.PORT || 3000;
 const DEFAULT_CONFIG = { biweeklyFridayRef: null, adminPinHash: null, testMode: false, autoGenerate: true, skippedDates: [] };
@@ -257,6 +258,61 @@ async function sendClassReminderIfDue() {
   await storage.saveConfig(config);
 }
 
+async function sendLowSignupWarningIfDue() {
+  if (!PUSH_ENABLED) return;
+
+  const now = kstParts();
+  const config = await storage.getConfig();
+  const skipped = new Set(config.skippedDates || []);
+  if (skipped.has(now.date) || !isClassDay(now.date, config)) return;
+
+  const sentDates = new Set(config.sentLowSignupWarningDates || []);
+  const sessions = await storage.getSessions();
+  const sessionsChanged = ensureUpcomingSessions(sessions, config);
+  sessions.forEach(ensureSessionShape);
+  if (sessionsChanged) await storage.saveSessions(sessions);
+
+  const session = sessions.find(item => item.date === now.date);
+  if (!session) return;
+
+  const payloadData = buildLowSignupWarning({
+    hour: now.hour,
+    minute: now.minute,
+    signupCount: session.signups.length,
+    alreadySent: sentDates.has(now.date)
+  });
+  if (!payloadData) return;
+
+  const subscriptions = await storage.getPushSubscriptions();
+  const matches = subscriptions.filter(item => item.type === CLASS_REMINDER_TYPE && item.subscription);
+  const staleEndpoints = new Set();
+  await Promise.all(matches.map(async item => {
+    try {
+      await webpush.sendNotification(item.subscription, JSON.stringify(payloadData));
+    } catch (err) {
+      if (err.statusCode === 404 || err.statusCode === 410) {
+        staleEndpoints.add(item.subscription.endpoint);
+      } else {
+        console.error('Low signup warning push failed:', err.message || err);
+      }
+    }
+  }));
+
+  if (staleEndpoints.size > 0) {
+    await storage.savePushSubscriptions(
+      subscriptions.filter(item => !item.subscription || !staleEndpoints.has(item.subscription.endpoint))
+    );
+  }
+
+  config.sentLowSignupWarningDates = [...sentDates, now.date].slice(-60);
+  await storage.saveConfig(config);
+}
+
+async function checkScheduledPushesIfDue() {
+  await sendClassReminderIfDue();
+  await sendLowSignupWarningIfDue();
+}
+
 // ---------- 앱 ----------
 const app = express();
 
@@ -374,7 +430,7 @@ app.post('/api/push/subscribe', async (req, res) => {
 
 app.get('/api/push/class-reminder/check', async (req, res) => {
   try {
-    await sendClassReminderIfDue();
+    await checkScheduledPushesIfDue();
     res.json({ ok: true });
   } catch (err) {
     console.error('Class reminder check failed:', err.message || err);
@@ -630,10 +686,38 @@ app.get('/api/stats', async (req, res) => {
   });
 });
 
+// 전체 마감 수업을 기준으로 사람별 최장 연속 출석 횟수를 계산한다.
+app.get('/api/streaks', async (req, res) => {
+  const sessions = await storage.getSessions();
+  sessions.forEach(ensureSessionShape);
+  const finalized = sessions
+    .filter(session => isAttendanceFinalized(session.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const streaks = new Map();
+  finalized.forEach(session => {
+    const attendees = new Set(session.signups);
+    streaks.forEach((value, name) => {
+      value.current = attendees.has(name) ? value.current + 1 : 0;
+      value.longest = Math.max(value.longest, value.current);
+    });
+    attendees.forEach(name => {
+      if (!streaks.has(name)) streaks.set(name, { current: 1, longest: 1 });
+    });
+  });
+
+  const rows = [...streaks.entries()]
+    .map(([name, value]) => ({ name, streak: value.longest }))
+    .filter(row => row.streak >= 2)
+    .sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name, 'ko'));
+
+  res.json({ sessionCount: finalized.length, rows });
+});
+
 if (REMINDER_SCHEDULER_ENABLED) {
   setInterval(() => {
-    sendClassReminderIfDue().catch(err => {
-      console.error('Class reminder scheduler failed:', err.message || err);
+    checkScheduledPushesIfDue().catch(err => {
+      console.error('Push scheduler failed:', err.message || err);
     });
   }, 60 * 1000);
 }

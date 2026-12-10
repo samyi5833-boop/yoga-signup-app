@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { buildLowSignupWarning } = require('../notification-rules');
 
 const baseEnv = { ...process.env };
 delete baseEnv.MONGODB_URI;
@@ -28,6 +29,17 @@ test('staging refuses the production database name', () => {
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Staging must use MONGODB_DB=yoga_signup_test/);
+});
+
+test('low signup warning is sent only at 9:20 with fewer than five signups', () => {
+  const warning = buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 4 });
+  assert.equal(warning.title, '⚠️ 오늘 요가 수업 취소 가능 안내');
+  assert.match(warning.body, /오전 9시 30분까지 신청자가 5명 이상/);
+
+  assert.equal(buildLowSignupWarning({ hour: 9, minute: 19, signupCount: 4 }), null);
+  assert.equal(buildLowSignupWarning({ hour: 9, minute: 21, signupCount: 4 }), null);
+  assert.equal(buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 5 }), null);
+  assert.equal(buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 4, alreadySent: true }), null);
 });
 
 test('staging refuses live push delivery', () => {
@@ -103,6 +115,7 @@ test('period stats finalize at noon and per-session capacity promotes waitlist s
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yoga-staging-test-'));
   fs.copyFileSync(path.join(process.cwd(), 'server.js'), path.join(tempDir, 'server.js'));
   fs.copyFileSync(path.join(process.cwd(), 'storage.js'), path.join(tempDir, 'storage.js'));
+  fs.copyFileSync(path.join(process.cwd(), 'notification-rules.js'), path.join(tempDir, 'notification-rules.js'));
   fs.mkdirSync(path.join(tempDir, 'public'));
   const port = 32200 + Math.floor(Math.random() * 300);
   const child = spawn(process.execPath, ['server.js'], {
@@ -161,6 +174,21 @@ test('period stats finalize at noon and per-session capacity promotes waitlist s
   const statsBody = await stats.json();
   assert.equal(statsBody.sessionCount, 1);
   assert.deepEqual(statsBody.rows, [{ name: '출석자', count: 1, attended: { [pastDate]: true } }]);
+
+  for (const [date, names] of [
+    ['2025-01-08', ['연속자', '중간결석']],
+    ['2025-01-10', ['연속자']],
+    ['2025-01-13', ['연속자', '중간결석']]
+  ]) {
+    assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date }) }, admin)).status, 200);
+    for (const name of names) {
+      assert.equal((await request(`/api/sessions/${date}/join`, { method: 'POST', body: JSON.stringify({ name }) })).status, 200);
+    }
+  }
+  const streaks = await request('/api/streaks');
+  assert.equal(streaks.status, 200);
+  const streakRows = (await streaks.json()).rows;
+  assert.deepEqual(streakRows, [{ name: '연속자', streak: 3 }]);
 
   const futureDate = '2099-01-05';
   assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date: futureDate }) }, admin)).status, 200);

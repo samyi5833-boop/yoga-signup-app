@@ -111,6 +111,14 @@ h1{
 .attendance-king p{margin:4px 0 0;color:var(--ink-soft);font-size:11.5px;line-height:1.45;}
 .king-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
 .king-names span{display:inline-block;background:#FFF;color:#76551B;border:1px solid #E8D49A;border-radius:16px;padding:4px 9px;font-size:13px;font-weight:700;}
+.attendance-streaks{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:16px;}
+.streak-heading strong{font-family:'Fraunces',serif;font-size:16px;color:var(--ink);}
+.streak-heading p{margin:3px 0 0;color:var(--ink-soft);font-size:11.5px;}
+.streak-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px;}
+.streak-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:13.5px;}
+.streak-list li>span{font-weight:500;}
+.streak-list li>strong{color:var(--accent-warm);font-size:12.5px;white-space:nowrap;}
+.streak-empty{margin:12px 0 0;color:var(--ink-soft);font-size:12px;}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px;}
 .panel h3{font-family:'Fraunces',serif;font-size:15.5px;margin:0 0 10px;}
 .panel-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
@@ -159,6 +167,7 @@ h1{
 .calendar-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:20px;}
 .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .calendar-title{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
+.calendar-title small{display:block;margin-top:1px;color:var(--ink-soft);font-family:'Noto Sans KR',sans-serif;font-size:9.5px;font-weight:500;text-align:center;}
 .cal-nav-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1;}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
 .calendar-dow{margin-bottom:2px;}
@@ -194,43 +203,50 @@ h1{
 .wellness-hero{
   position:relative;
   overflow:hidden;
-  margin:0 -16px 12px;
-  padding:18px 24px 24px;
+  margin:0 -16px 10px;
+  padding:12px 22px 14px;
   color:#F9FBF8;
   background:linear-gradient(145deg,#648176 0%,#4C6C5F 100%);
-  border-radius:0 0 24px 24px;
+  border-radius:0 0 22px 22px;
 }
 .wellness-hero::before,.wellness-hero::after{content:'';position:absolute;border-radius:50%;pointer-events:none;}
-.wellness-hero::before{width:190px;height:190px;right:-76px;bottom:-86px;background:rgba(239,218,177,.25);}
-.wellness-hero::after{width:104px;height:104px;right:62px;bottom:-56px;background:rgba(255,255,255,.08);}
-.hero-brand{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;font-family:'Fraunces',serif;font-size:12px;letter-spacing:.15em;color:rgba(255,255,255,.83);}
-.hero-symbol{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(255,255,255,.3);border-radius:50%;font-size:20px;letter-spacing:0;}
+.wellness-hero::before{width:142px;height:142px;right:-55px;bottom:-74px;background:rgba(239,218,177,.22);}
+.wellness-hero::after{width:78px;height:78px;right:56px;bottom:-48px;background:rgba(255,255,255,.07);}
+.hero-brand{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;font-family:'Fraunces',serif;font-size:11px;letter-spacing:.15em;color:rgba(255,255,255,.83);}
+.hero-symbol{display:grid;place-items:center;width:26px;height:26px;border:1px solid rgba(255,255,255,.3);border-radius:50%;font-size:17px;letter-spacing:0;}
 .wellness-hero h1{position:relative;z-index:1;color:#FFF;}
 .wellness-hero h1 span{color:#F0DEB9;}
-.wellness-hero h1{font-size:25px;line-height:1.25;margin:12px 0 4px;}
-.wellness-hero .sub{font-size:12.5px;line-height:1.45;}
-.hero-rule{position:relative;z-index:1;margin:8px 0 0;font-size:10.5px;color:rgba(255,255,255,.7);}
+.wellness-hero h1{font-size:20px;line-height:1.3;margin:7px 0 3px;}
+.hero-details{position:relative;z-index:1;display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;}
+.wellness-hero .sub{font-size:11.5px;line-height:1.4;margin:0;}
+.hero-rule{margin:0;font-size:10px;color:rgba(255,255,255,.7);}
 #connErrorBox,#reminderBox{position:relative;z-index:3;}
-.reminder-panel{border:1px solid rgba(255,255,255,.65);border-radius:16px;padding:11px 14px;background:rgba(255,254,248,.97);box-shadow:0 8px 22px rgba(55,70,61,.08);margin-bottom:12px;}
-.reminder-panel strong{font-size:14px;color:var(--ink);}
-.reminder-panel button{border-radius:12px;padding:9px 14px;background:var(--accent);}
-.calendar-panel{padding:18px;border:0;border-radius:22px;margin-bottom:16px;background:var(--surface);box-shadow:0 10px 32px rgba(63,74,65,.08);}
-.calendar-header{margin-bottom:13px;}
+.wellness-hero .reminder-panel{border:1px solid rgba(255,255,255,.23);border-radius:13px;padding:9px 11px;background:rgba(255,255,255,.11);box-shadow:none;margin:9px 0 0;backdrop-filter:blur(4px);}
+.wellness-hero .reminder-panel strong{font-size:12.5px;color:#FFF;}
+.wellness-hero .reminder-panel span{font-size:10.5px;color:rgba(255,255,255,.76);}
+.wellness-hero .reminder-panel button{border-radius:10px;padding:8px 11px;background:#F0DEB9;color:#3F5D50;}
+.wellness-hero .reminder-panel button:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.65);}
+.wellness-hero #reminderBox>.push-help{color:rgba(255,255,255,.8);margin:5px 2px 0;}
+.calendar-panel{padding:14px 14px 12px;border:0;border-radius:22px;margin-bottom:16px;background:var(--surface);box-shadow:0 10px 32px rgba(63,74,65,.08);}
+.calendar-header{margin-bottom:8px;}
 .calendar-title{font-family:'Noto Serif KR',serif;font-weight:600;font-size:16px;}
 .cal-nav-btn{width:31px;height:31px;border:0;background:#F0EFE7;color:var(--accent-dark);font-size:17px;}
-.calendar-grid{gap:5px 3px;}
-.cal-dow-label{font-size:11px;padding:4px 0 6px;}
-.cal-cell{min-height:39px;border-radius:11px;}
+.calendar-grid{gap:3px;}
+.cal-dow-label{font-size:10.5px;padding:2px 0 4px;}
+.cal-cell{min-height:36px;border-radius:10px;}
 .cal-cell.has-session{background:#F0F2EC;}
 .cal-cell.has-session:active{background:#DEE8E1;}
 .cal-cell.today{box-shadow:inset 0 0 0 1px var(--accent);}
 .cal-cell.today .cal-daynum{text-decoration:none;color:var(--accent-dark);}
 .cal-daynum{font-size:12px;}
-.calendar-legend{gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;}
+.calendar-legend{gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:10px;}
 .attendance-king{gap:14px;padding:16px 18px;border:0;border-radius:20px;margin-bottom:16px;background:linear-gradient(135deg,#F3E8CF,#EDE1C7);box-shadow:0 8px 24px rgba(102,82,42,.08);}
 .king-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;font-size:22px;background:rgba(255,255,255,.58);}
 .attendance-king strong{font-family:'Noto Serif KR',serif;font-size:16px;font-weight:600;color:#725B2F;}
 .king-names span{border:1px solid rgba(140,113,57,.2);background:rgba(255,255,255,.62);color:#71592C;font-weight:600;}
+.attendance-streaks{border:0;border-radius:20px;padding:16px 18px;background:var(--surface);box-shadow:0 8px 24px rgba(63,74,65,.07);}
+.streak-heading strong{font-family:'Noto Serif KR',serif;font-weight:600;}
+.streak-list li{border-radius:12px;background:#F3F2EA;}
 .admin-bar{justify-content:space-between;margin:4px 0 10px;padding:0 2px;}
 .admin-status{font-size:11.5px;}
 .top-actions{gap:8px;margin-bottom:14px;}
@@ -269,12 +285,18 @@ h1{
 
 @media (max-width:520px){
   body{padding-left:12px;padding-right:12px;}
-  .wellness-hero{margin-left:-12px;margin-right:-12px;padding:16px 20px 20px;border-radius:0 0 22px 22px;}
-  .wellness-hero h1{font-size:23px;margin-top:10px;}
-  .hero-rule{font-size:10px;line-height:1.5;}
+  .wellness-hero{margin-left:-12px;margin-right:-12px;padding:11px 16px 13px;border-radius:0 0 20px 20px;}
+  .wellness-hero h1{font-size:18px;margin-top:6px;}
+  .hero-details{gap:2px 10px;}
+  .wellness-hero .sub{font-size:10.5px;}
+  .hero-rule{font-size:9.5px;line-height:1.4;}
+  .wellness-hero .reminder-panel{padding:8px 10px;margin-top:8px;}
+  .wellness-hero .reminder-panel strong{font-size:12px;}
+  .wellness-hero .reminder-panel span{font-size:10px;}
+  .wellness-hero .reminder-panel button{padding:7px 10px;font-size:11px;}
   .app-nav{gap:4px;padding:4px;border-radius:16px;}
   .app-nav-btn{padding:10px 4px;font-size:12px;}
-  .calendar-panel{padding:15px 12px;}
+  .calendar-panel{padding:12px 10px 10px;}
   .calendar-legend{gap:9px;}
   .card{padding:18px 16px;}
   .session-head{align-items:flex-start;}
