@@ -375,19 +375,19 @@ function renderAttendanceStreaks(){
   const box = document.getElementById('attendanceStreakBox');
   if(!box) return;
   if(!attendanceStreaks || attendanceStreaks.error){ box.innerHTML = ''; return; }
-  const rows = attendanceStreaks.rows.slice(0, 5);
+  const rows = attendanceStreaks.rows.slice(0, 3);
   if(rows.length === 0){
     box.innerHTML = `<div class="attendance-streaks">
       <div class="streak-heading">
-        <div><strong>🔥 연속 출석자</strong><p>전체 기간 최장 연속 기록</p></div>
+        <div><strong>🔥 연속 출석자</strong><p>최근 수업까지 출석을 이어가는 분</p></div>
       </div>
-      <p class="streak-empty">아직 2회 이상 연속 출석한 기록이 없어요.</p>
+      <p class="streak-empty">현재 2회 이상 연속 출석 중인 분이 없어요.</p>
     </div>`;
     return;
   }
   box.innerHTML = `<div class="attendance-streaks">
     <div class="streak-heading">
-      <div><strong>🔥 연속 출석자</strong><p>전체 기간 최장 연속 기록</p></div>
+      <div><strong>🔥 연속 출석자</strong><p>최근 수업까지 출석을 이어가는 분</p></div>
     </div>
     <ol class="streak-list">
       ${rows.map(row => `<li><span>${escapeHtml(row.name)}</span><strong>${row.streak}회 연속</strong></li>`).join('')}
