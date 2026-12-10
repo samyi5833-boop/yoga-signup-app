@@ -14,6 +14,7 @@ let connError = null;
 let pushState = { supported: false, enabled: false, publicKey: null, reason: '' };
 let calendarMonth = null; // 'YYYY-MM', 초기 렌더 때 오늘 기준으로 채움
 let attendanceKing = null;
+let attendanceStreaks = null;
 
 function token(){ return localStorage.getItem('yoga_admin_token'); }
 function authHeaders(){
@@ -156,7 +157,7 @@ async function refreshState(){
     sessions = data.sessions;
     config = data.config;
     connError = null;
-    await loadAttendanceKing();
+    await Promise.all([loadAttendanceKing(), loadAttendanceStreaks()]);
   }catch(e){
     connError = '서버에 연결할 수 없어요. 네트워크 상태를 확인해주세요.';
   }
@@ -171,6 +172,14 @@ async function loadAttendanceKing(){
     attendanceKing = await api(`/stats?start=${start}&end=${end}`);
   }catch(e){
     attendanceKing = { start, end, sessionCount: 0, rows: [], error: true };
+  }
+}
+
+async function loadAttendanceStreaks(){
+  try{
+    attendanceStreaks = await api('/streaks');
+  }catch(e){
+    attendanceStreaks = { rows: [], error: true };
   }
 }
 
@@ -362,6 +371,30 @@ function renderAttendanceKing(){
   </div>`;
 }
 
+function renderAttendanceStreaks(){
+  const box = document.getElementById('attendanceStreakBox');
+  if(!box) return;
+  if(!attendanceStreaks || attendanceStreaks.error){ box.innerHTML = ''; return; }
+  const rows = attendanceStreaks.rows.slice(0, 5);
+  if(rows.length === 0){
+    box.innerHTML = `<div class="attendance-streaks">
+      <div class="streak-heading">
+        <div><strong>🔥 연속 출석자</strong><p>전체 기간 최장 연속 기록</p></div>
+      </div>
+      <p class="streak-empty">아직 2회 이상 연속 출석한 기록이 없어요.</p>
+    </div>`;
+    return;
+  }
+  box.innerHTML = `<div class="attendance-streaks">
+    <div class="streak-heading">
+      <div><strong>🔥 연속 출석자</strong><p>전체 기간 최장 연속 기록</p></div>
+    </div>
+    <ol class="streak-list">
+      ${rows.map(row => `<li><span>${escapeHtml(row.name)}</span><strong>${row.streak}회 연속</strong></li>`).join('')}
+    </ol>
+  </div>`;
+}
+
 function renderTestBanner(){
   const banners = [];
   if(config.environment === 'staging'){
@@ -476,7 +509,7 @@ function renderCalendar(){
     <div class="calendar-panel">
       <div class="calendar-header">
         <button class="cal-nav-btn" id="calPrevBtn" aria-label="이전 달">‹</button>
-        <span class="calendar-title">${year}년 ${monthNum}월</span>
+        <span class="calendar-title">${year}년 ${monthNum}월 <small>신청/정원</small></span>
         <button class="cal-nav-btn" id="calNextBtn" aria-label="다음 달">›</button>
       </div>
       <div class="calendar-grid calendar-dow">
@@ -640,6 +673,7 @@ function render(){
   renderReminderBox();
   renderCalendar();
   renderAttendanceKing();
+  renderAttendanceStreaks();
   renderViewNavigation();
   renderAdminUI();
   renderTestBanner();

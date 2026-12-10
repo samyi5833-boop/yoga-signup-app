@@ -686,6 +686,34 @@ app.get('/api/stats', async (req, res) => {
   });
 });
 
+// 전체 마감 수업을 기준으로 사람별 최장 연속 출석 횟수를 계산한다.
+app.get('/api/streaks', async (req, res) => {
+  const sessions = await storage.getSessions();
+  sessions.forEach(ensureSessionShape);
+  const finalized = sessions
+    .filter(session => isAttendanceFinalized(session.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const streaks = new Map();
+  finalized.forEach(session => {
+    const attendees = new Set(session.signups);
+    streaks.forEach((value, name) => {
+      value.current = attendees.has(name) ? value.current + 1 : 0;
+      value.longest = Math.max(value.longest, value.current);
+    });
+    attendees.forEach(name => {
+      if (!streaks.has(name)) streaks.set(name, { current: 1, longest: 1 });
+    });
+  });
+
+  const rows = [...streaks.entries()]
+    .map(([name, value]) => ({ name, streak: value.longest }))
+    .filter(row => row.streak >= 2)
+    .sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name, 'ko'));
+
+  res.json({ sessionCount: finalized.length, rows });
+});
+
 if (REMINDER_SCHEDULER_ENABLED) {
   setInterval(() => {
     checkScheduledPushesIfDue().catch(err => {

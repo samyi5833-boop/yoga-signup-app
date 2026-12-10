@@ -175,6 +175,21 @@ test('period stats finalize at noon and per-session capacity promotes waitlist s
   assert.equal(statsBody.sessionCount, 1);
   assert.deepEqual(statsBody.rows, [{ name: '출석자', count: 1, attended: { [pastDate]: true } }]);
 
+  for (const [date, names] of [
+    ['2025-01-08', ['연속자', '중간결석']],
+    ['2025-01-10', ['연속자']],
+    ['2025-01-13', ['연속자', '중간결석']]
+  ]) {
+    assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date }) }, admin)).status, 200);
+    for (const name of names) {
+      assert.equal((await request(`/api/sessions/${date}/join`, { method: 'POST', body: JSON.stringify({ name }) })).status, 200);
+    }
+  }
+  const streaks = await request('/api/streaks');
+  assert.equal(streaks.status, 200);
+  const streakRows = (await streaks.json()).rows;
+  assert.deepEqual(streakRows, [{ name: '연속자', streak: 3 }]);
+
   const futureDate = '2099-01-05';
   assert.equal((await request('/api/sessions', { method: 'POST', body: JSON.stringify({ date: futureDate }) }, admin)).status, 200);
   assert.equal((await request(`/api/sessions/${futureDate}/capacity`, { method: 'PATCH', body: JSON.stringify({ capacity: 2 }) }, admin)).status, 200);

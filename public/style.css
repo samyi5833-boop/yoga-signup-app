@@ -111,6 +111,14 @@ h1{
 .attendance-king p{margin:4px 0 0;color:var(--ink-soft);font-size:11.5px;line-height:1.45;}
 .king-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
 .king-names span{display:inline-block;background:#FFF;color:#76551B;border:1px solid #E8D49A;border-radius:16px;padding:4px 9px;font-size:13px;font-weight:700;}
+.attendance-streaks{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:16px;}
+.streak-heading strong{font-family:'Fraunces',serif;font-size:16px;color:var(--ink);}
+.streak-heading p{margin:3px 0 0;color:var(--ink-soft);font-size:11.5px;}
+.streak-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px;}
+.streak-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:13.5px;}
+.streak-list li>span{font-weight:500;}
+.streak-list li>strong{color:var(--accent-warm);font-size:12.5px;white-space:nowrap;}
+.streak-empty{margin:12px 0 0;color:var(--ink-soft);font-size:12px;}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px;}
 .panel h3{font-family:'Fraunces',serif;font-size:15.5px;margin:0 0 10px;}
 .panel-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
@@ -159,6 +167,7 @@ h1{
 .calendar-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:20px;}
 .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .calendar-title{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
+.calendar-title small{display:block;margin-top:1px;color:var(--ink-soft);font-family:'Noto Sans KR',sans-serif;font-size:9.5px;font-weight:500;text-align:center;}
 .cal-nav-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1;}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
 .calendar-dow{margin-bottom:2px;}
@@ -214,23 +223,26 @@ h1{
 .reminder-panel{border:1px solid rgba(255,255,255,.65);border-radius:16px;padding:11px 14px;background:rgba(255,254,248,.97);box-shadow:0 8px 22px rgba(55,70,61,.08);margin-bottom:12px;}
 .reminder-panel strong{font-size:14px;color:var(--ink);}
 .reminder-panel button{border-radius:12px;padding:9px 14px;background:var(--accent);}
-.calendar-panel{padding:18px;border:0;border-radius:22px;margin-bottom:16px;background:var(--surface);box-shadow:0 10px 32px rgba(63,74,65,.08);}
-.calendar-header{margin-bottom:13px;}
+.calendar-panel{padding:14px 14px 12px;border:0;border-radius:22px;margin-bottom:16px;background:var(--surface);box-shadow:0 10px 32px rgba(63,74,65,.08);}
+.calendar-header{margin-bottom:8px;}
 .calendar-title{font-family:'Noto Serif KR',serif;font-weight:600;font-size:16px;}
 .cal-nav-btn{width:31px;height:31px;border:0;background:#F0EFE7;color:var(--accent-dark);font-size:17px;}
-.calendar-grid{gap:5px 3px;}
-.cal-dow-label{font-size:11px;padding:4px 0 6px;}
-.cal-cell{min-height:39px;border-radius:11px;}
+.calendar-grid{gap:3px;}
+.cal-dow-label{font-size:10.5px;padding:2px 0 4px;}
+.cal-cell{min-height:36px;border-radius:10px;}
 .cal-cell.has-session{background:#F0F2EC;}
 .cal-cell.has-session:active{background:#DEE8E1;}
 .cal-cell.today{box-shadow:inset 0 0 0 1px var(--accent);}
 .cal-cell.today .cal-daynum{text-decoration:none;color:var(--accent-dark);}
 .cal-daynum{font-size:12px;}
-.calendar-legend{gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;}
+.calendar-legend{gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:10px;}
 .attendance-king{gap:14px;padding:16px 18px;border:0;border-radius:20px;margin-bottom:16px;background:linear-gradient(135deg,#F3E8CF,#EDE1C7);box-shadow:0 8px 24px rgba(102,82,42,.08);}
 .king-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;font-size:22px;background:rgba(255,255,255,.58);}
 .attendance-king strong{font-family:'Noto Serif KR',serif;font-size:16px;font-weight:600;color:#725B2F;}
 .king-names span{border:1px solid rgba(140,113,57,.2);background:rgba(255,255,255,.62);color:#71592C;font-weight:600;}
+.attendance-streaks{border:0;border-radius:20px;padding:16px 18px;background:var(--surface);box-shadow:0 8px 24px rgba(63,74,65,.07);}
+.streak-heading strong{font-family:'Noto Serif KR',serif;font-weight:600;}
+.streak-list li{border-radius:12px;background:#F3F2EA;}
 .admin-bar{justify-content:space-between;margin:4px 0 10px;padding:0 2px;}
 .admin-status{font-size:11.5px;}
 .top-actions{gap:8px;margin-bottom:14px;}
@@ -274,7 +286,7 @@ h1{
   .hero-rule{font-size:10px;line-height:1.5;}
   .app-nav{gap:4px;padding:4px;border-radius:16px;}
   .app-nav-btn{padding:10px 4px;font-size:12px;}
-  .calendar-panel{padding:15px 12px;}
+  .calendar-panel{padding:12px 10px 10px;}
   .calendar-legend{gap:9px;}
   .card{padding:18px 16px;}
   .session-head{align-items:flex-start;}
