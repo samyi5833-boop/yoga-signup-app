@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
-const { buildLowSignupWarning } = require('../notification-rules');
+const { buildSignupStatusNotification } = require('../notification-rules');
 
 const baseEnv = { ...process.env };
 delete baseEnv.MONGODB_URI;
@@ -31,15 +31,20 @@ test('staging refuses the production database name', () => {
   assert.match(result.stderr, /Staging must use MONGODB_DB=yoga_signup_test/);
 });
 
-test('low signup warning is sent only at 9:20 with fewer than five signups', () => {
-  const warning = buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 4 });
-  assert.equal(warning.title, '⚠️ 오늘 요가 수업 취소 가능 안내');
-  assert.match(warning.body, /오전 9시 30분까지 신청자가 5명 이상/);
+test('signup status is sent at 9:20 and adds a warning only below five signups', () => {
+  const belowMinimum = buildSignupStatusNotification({ hour: 9, minute: 20, signupCount: 4 });
+  assert.equal(belowMinimum.title, '🧘 오늘 요가 신청 현황');
+  assert.match(belowMinimum.body, /현재 신청자는 총 4명/);
+  assert.match(belowMinimum.body, /오전 9시 30분까지 신청자가 5명 이상/);
 
-  assert.equal(buildLowSignupWarning({ hour: 9, minute: 19, signupCount: 4 }), null);
-  assert.equal(buildLowSignupWarning({ hour: 9, minute: 21, signupCount: 4 }), null);
-  assert.equal(buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 5 }), null);
-  assert.equal(buildLowSignupWarning({ hour: 9, minute: 20, signupCount: 4, alreadySent: true }), null);
+  const enoughSignups = buildSignupStatusNotification({ hour: 9, minute: 20, signupCount: 5 });
+  assert.equal(enoughSignups.title, '🧘 오늘 요가 신청 현황');
+  assert.match(enoughSignups.body, /현재 신청자는 총 5명/);
+  assert.doesNotMatch(enoughSignups.body, /취소/);
+
+  assert.equal(buildSignupStatusNotification({ hour: 9, minute: 19, signupCount: 4 }), null);
+  assert.equal(buildSignupStatusNotification({ hour: 9, minute: 21, signupCount: 4 }), null);
+  assert.equal(buildSignupStatusNotification({ hour: 9, minute: 20, signupCount: 4, alreadySent: true }), null);
 });
 
 test('staging refuses live push delivery', () => {
