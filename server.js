@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const webpush = require('web-push');
 const storage = require('./storage');
-const { buildLowSignupWarning } = require('./notification-rules');
+const { buildSignupStatusNotification } = require('./notification-rules');
 
 const PORT = process.env.PORT || 3000;
 const DEFAULT_CONFIG = { biweeklyFridayRef: null, adminPinHash: null, testMode: false, autoGenerate: true, skippedDates: [] };
@@ -258,7 +258,7 @@ async function sendClassReminderIfDue() {
   await storage.saveConfig(config);
 }
 
-async function sendLowSignupWarningIfDue() {
+async function sendSignupStatusIfDue() {
   if (!PUSH_ENABLED) return;
 
   const now = kstParts();
@@ -266,7 +266,7 @@ async function sendLowSignupWarningIfDue() {
   const skipped = new Set(config.skippedDates || []);
   if (skipped.has(now.date) || !isClassDay(now.date, config)) return;
 
-  const sentDates = new Set(config.sentLowSignupWarningDates || []);
+  const sentDates = new Set(config.sentSignupStatusDates || config.sentLowSignupWarningDates || []);
   const sessions = await storage.getSessions();
   const sessionsChanged = ensureUpcomingSessions(sessions, config);
   sessions.forEach(ensureSessionShape);
@@ -275,7 +275,7 @@ async function sendLowSignupWarningIfDue() {
   const session = sessions.find(item => item.date === now.date);
   if (!session) return;
 
-  const payloadData = buildLowSignupWarning({
+  const payloadData = buildSignupStatusNotification({
     hour: now.hour,
     minute: now.minute,
     signupCount: session.signups.length,
@@ -293,7 +293,7 @@ async function sendLowSignupWarningIfDue() {
       if (err.statusCode === 404 || err.statusCode === 410) {
         staleEndpoints.add(item.subscription.endpoint);
       } else {
-        console.error('Low signup warning push failed:', err.message || err);
+        console.error('Signup status push failed:', err.message || err);
       }
     }
   }));
@@ -304,13 +304,13 @@ async function sendLowSignupWarningIfDue() {
     );
   }
 
-  config.sentLowSignupWarningDates = [...sentDates, now.date].slice(-60);
+  config.sentSignupStatusDates = [...sentDates, now.date].slice(-60);
   await storage.saveConfig(config);
 }
 
 async function checkScheduledPushesIfDue() {
   await sendClassReminderIfDue();
-  await sendLowSignupWarningIfDue();
+  await sendSignupStatusIfDue();
 }
 
 // ---------- 앱 ----------
